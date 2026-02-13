@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For one and only Nikka </title>
+    <style>
+        :root {
+            --heart-red: #ff4d6d;
+            --deep-red: #c9184a;
+            --sunflower-yellow: #ffeb3b;
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background-color: #000; font-family: 'Arial', sans-serif;
+            overflow: hidden; color: white;
+            cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' style='font-size:30px'><text y='30'>🌻</text></svg>"), auto;
+        }
+
+        /* --- 1. LOGIN SCREEN --- */
+        #login-screen {
+            position: fixed; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #ff8fa3, #ff4d6d);
+            display: flex; flex-direction: column; justify-content: center;
+            align-items: center; z-index: 10000; transition: transform 1s cubic-bezier(0.7, 0, 0.3, 1);
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(15px); padding: 40px; border-radius: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            text-align: center; box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+        }
+
+        .status-msg { font-size: 18px; font-weight: bold; color: white; margin-bottom: 10px; height: 25px; }
+        .password-display { font-size: 40px; letter-spacing: 15px; margin-bottom: 30px; font-weight: bold; }
+
+        .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        .key {
+            width: 70px; height: 70px; background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%; display: flex; justify-content: center; align-items: center;
+            font-size: 24px; cursor: pointer; transition: 0.2s; color: white; border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+        .key:hover { background: white; color: var(--heart-red); }
+        .shake { animation: shake 0.4s; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+
+        /* --- 2. MAIN HEART CONTENT --- */
+        #main-content {
+            display: flex; justify-content: flex-start; align-items: center;
+            height: 100vh; width: 100%; opacity: 0; padding-left: 2%;
+            transition: opacity 1s ease; pointer-events: none;
+            position: absolute; top: 0; left: 0; z-index: 10;
+        }
+
+        #star-field { position: fixed; width: 100%; height: 100%; z-index: -2; top: 0; left: 0; }
+
+        .heart-container {
+            width: 850px; height: 850px; display: flex;
+            justify-content: center; align-items: center;
+            position: relative; animation: heartBeat 1.4s infinite ease-in-out;
+            flex-shrink: 0;
+            /* Added masking to the container so stars inside are also shaped like a heart */
+            -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>');
+            -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center;
+        }
+
+        
+
+        .heart-text {
+            position: relative; z-index: 2; /* Sits above the stars */
+            color: #ff4d6d; font-size: 22px; font-weight: bold; text-transform: uppercase;
+            text-align: center; line-height: 1.2; text-shadow: 0 0 15px #ff4d6d;
+            width: 100%; height: 100%; word-break: break-all;
+            opacity: 0.85; /* Slightly transparent to see stars through text */
+        }
+
+        .message-container { margin-left: auto; margin-right: 8%; text-align: right; max-width: 300px; z-index: 20; }
+        .message-header { color: #ff4d6d; font-size: 32px; font-weight: bold; display: block; letter-spacing: 3px; }
+
+        .nav-btn {
+            margin-top: 20px; padding: 12px 25px;
+            background: rgba(255, 77, 109, 0.1); border: 2px solid var(--heart-red);
+            color: white; border-radius: 50px; font-size: 16px;
+            cursor: pointer; transition: 0.3s;
+        }
+        .nav-btn:hover { background: var(--heart-red); box-shadow: 0 0 20px var(--heart-red); transform: scale(1.05); }
+
+        /* --- 3. THE LIBRARY PAGE --- */
+        #library-page {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            display: none; flex-direction: column; align-items: center;
+            opacity: 0; transition: opacity 1s ease;
+            overflow-y: auto; padding: 60px 20px;
+            background: radial-gradient(circle at center, #1a050a 0%, #000000 100%);
+            z-index: 50;
+        }
+
+        .library-title { font-size: 40px; color: var(--heart-red); margin-bottom: 50px; letter-spacing: 5px; text-transform: uppercase; text-shadow: 0 0 10px var(--heart-red); }
+
+        .photo-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 40px; width: 90%; max-width: 1100px; padding-bottom: 50px;
+        }
+
+        .polaroid {
+            background: white; padding: 12px 12px 45px 12px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+            transition: 0.4s ease; transform: rotate(calc(var(--r) * 1deg));
+        }
+        .polaroid img { width: 100%; height: 280px; object-fit: cover; }
+        .polaroid-caption { color: #333; font-family: 'Brush Script MT', cursive; margin-top: 15px; font-size: 20px; text-align: center; }
+
+        #secret-letter {
+            display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 85%; max-width: 400px; background: #fff0f3; color: #c9184a;
+            padding: 30px; border-radius: 15px; border: 2px solid #ff4d6d;
+            box-shadow: 0 0 50px rgba(255, 77, 109, 0.8); z-index: 2000; text-align: center;
+        }
+
+        /* --- 4. INTEGRATED AMOR PAGE (TREE) --- */
+        #amor-page {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            display: none; background: linear-gradient(135deg, #ffafbd 0%, #ffc3a0 100%);
+            z-index: 3000; opacity: 0; transition: opacity 2s ease;
+            overflow: hidden; flex-direction: row;
+        }
+        .bokeh { position: absolute; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+        #canvasContainer { width: 60vw; height: 100vh; display: flex; align-items: flex-end; justify-content: center; z-index: 2; }
+        #letterContainer {
+            width: 40vw; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            padding: 40px; box-sizing: border-box; background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px); border-left: 1px solid rgba(255, 255, 255, 0.3);
+            opacity: 0; transition: opacity 2s ease; z-index: 3;
+        }
+        #letterContainer.show { opacity: 1; }
+        .amor-content { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(214, 51, 132, 0.2); line-height: 1.6; font-size: 16px; max-width: 400px; margin-bottom: 25px; color: #d63384; border: 1px solid #ffd1dc; position: relative; }
+        #timer { font-family: 'Courier New', monospace; font-size: 1.1rem; font-weight: bold; color: #ffffff; background: #d63384; padding: 12px 25px; border-radius: 50px; }
+
+        /* --- 5. SUNFLOWER PAGE --- */
+        #sunflower-page{
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            background: radial-gradient(circle at top, #0f1c2e, #000814);
+            display:none; justify-content:center; align-items:center;
+            flex-direction:column; z-index:4000; opacity:0; transition: opacity 1s ease;
+            overflow-y: auto; padding-top: 50px;
+        }
+
+        .bouquet{ position: relative; width: 500px; height: 450px; flex-shrink: 0; }
+        .sunflower{ position:absolute; width:120px; height:120px; animation:sway 3s infinite ease-in-out alternate; }
+        .petal{ position:absolute; width:30px; height:75px; background:linear-gradient(to bottom,#ffeb3b,#f9a825); border-radius:50% 50% 20% 20%; top:50%; left:50%; transform-origin:bottom center; }
+        .center{ position:absolute; width:50px; height:50px; background:radial-gradient(circle,#5d4037,#3e2723); border-radius:50%; top:50%; left:50%; transform:translate(-50%,-50%); }
+        .stem{ position:absolute; width:8px; background:linear-gradient(to bottom,#2e7d32,#1b5e20); top:50%; left:50%; transform-origin:top center; border-radius:10px; z-index:-1; }
+        .ribbon{ position:absolute; bottom:20px; left:50%; transform:translateX(-50%); width:140px; height:45px; background:#d32f2f; border-radius:25px; box-shadow:0 0 25px rgba(211,47,47,0.7); display:flex; justify-content:center; align-items:center; color:white; font-weight:bold; }
+
+        .flower-message {
+            background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px);
+            border: 1px solid var(--sunflower-yellow); border-radius: 20px;
+            padding: 25px; max-width: 500px; width: 85%; margin: 30px 0 20px 0;
+            text-align: center; color: white; line-height: 1.6; font-size: 23px;
+            box-shadow: 0 0 20px rgba(255, 235, 59, 0.2);
+        }
+		
+		.flower-message p {
+		font-size: 9px
+		
+	}
+
+        .back-btn-simple {
+            padding: 12px 35px; background: transparent; 
+            border: 2px solid var(--sunflower-yellow); color: var(--sunflower-yellow);
+            border-radius: 50px; cursor: pointer; font-weight: bold;
+            transition: 0.3s; margin-bottom: 50px;
+        }
+        .back-btn-simple:hover { background: var(--sunflower-yellow); color: #000; box-shadow: 0 0 15px var(--sunflower-yellow); }
+
+        #no-btn {
+            transition: 0.2s ease;
+            z-index: 5000;
+        }
+
+        .trail { position: fixed; pointer-events: none; font-size: 20px; z-index: 9999; animation: fadeOut 1s forwards; }
+        @keyframes fadeOut { to { opacity: 0; transform: translateY(30px) rotate(180deg) scale(0.5); } }
+        @keyframes heartBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+        @keyframes sway{ from{ transform:rotate(-3deg); } to{ transform:rotate(3deg); } }
+
+       @media (max-width: 768px) {
+
+    body, html {
+        overflow-x: hidden;
+    }
+
+    /* LOGIN SCREEN */
+    .login-card {
+        width: 90%;
+        padding: 25px;
+        border-radius: 25px;
+    }
+
+    .password-display {
+        font-size: 32px;
+        letter-spacing: 10px;
+    }
+
+    .key {
+        width: 60px;
+        height: 60px;
+        font-size: 20px;
+    }
+
+    /* MAIN HEART PAGE */
+    #main-content {
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+
+    .heart-container {
+        width: 90vw;
+        height: 90vw;
+        margin-bottom: 20px;
+    }
+
+    .glow-aura {
+        width: 90vw;
+        height: 90vw;
+        left: 50% !important;
+        transform: translateX(-50%);
+    }
+
+    .heart-text {
+        font-size: 14px;
+    }
+
+    .message-container {
+        margin: 0;
+        text-align: center;
+        max-width: 100%;
+        padding: 0 15px;
+    }
+
+    .message-header {
+        font-size: 26px;
+    }
+
+    .nav-btn {
+        width: 100%;
+        max-width: 300px;
+        font-size: 14px;
+        padding: 12px;
+    }
+
+    /* LIBRARY PAGE */
+    .library-title {
+        font-size: 26px;
+        text-align: center;
+    }
+
+    .photo-grid {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .polaroid img {
+        height: 220px;
+    }
+
+    /* AMOR PAGE (TREE) */
+    #amor-page {
+        flex-direction: column;
+        overflow-y: auto;
+    }
+
+    #canvasContainer {
+        width: 100vw;
+        height: 50vh;
+    }
+
+    #letterContainer {
+        width: 100vw;
+        height: auto;
+        padding: 20px;
+        border-left: none;
+        border-top: 1px solid rgba(255,255,255,0.3);
+    }
+
+    .amor-content {
+        font-size: 14px;
+        padding: 20px;
+    }
+
+    #timer {
+        font-size: 14px;
+        padding: 8px 15px;
+    }
+
+    /* SUNFLOWER PAGE */
+    .bouquet {
+        transform: scale(0.65);
+        width: 100%;
+        height: 320px;
+    }
+
+    .flower-message {
+        font-size: 14px;
+        padding: 20px;
+    }
+
+    .flower-message p {
+        font-size: 13px;
+    }
+
+    #valentine-question h2 {
+        font-size: 20px;
+    }
+
+    #valentine-question button {
+        min-width: 90px;
+        font-size: 13px;
+    }
+
+}
+		
+		   /* Glowing aura behind the heart */
+    .glow-aura {
+        position: absolute;
+        width: 750px;
+        height: 750px;
+        background: radial-gradient(circle, rgba(255, 77, 109, 0.25) 0%, rgba(0,0,0,0) 70%);
+        border-radius: 50%;
+        z-index: -1;
+    }
+
+    /* Star animation */
+    @keyframes twinkle {
+        0%, 100% { opacity: 0.3; transform: scale(1); }
+        50% { opacity: 1; transform: scale(1.2); }
+    }
+	
+	 @keyframes heartBeat {
+        0% { transform: scale(1); filter: brightness(1); }
+        50% { transform: scale(1.05); filter: brightness(1.4); }
+        100% { transform: scale(1); filter: brightness(1); }
+    }
+	
+	/* ✨ Twinkling Stars Background */
+    #star-field {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -2;
+    }
+	
+.message-container ul {
+	text-align: left;
+	font-size: 15px;
+	
+	
+}
+
+.poem {
+    line-height: 1.8;
+    font-size: 15px;
+}
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-card" id="card">
+            <div class="status-msg" id="status">When did we confess?</div>
+            <div class="password-display" id="pass-display">****</div>
+            <div class="keypad">
+                <script>for(let i=1; i<=9; i++) document.write(`<div class="key" onclick="press(${i})">${i}</div>`);</script>
+                <div class="key" onclick="clearPass()" style="font-size: 14px;">CLR</div>
+                <div class="key" onclick="press(0)">0</div>
+                <div class="key" style="border:none; background:none; font-size: 30px;">🌻</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="star-field"></div>
+    <div id="main-content">
+	
+	
+
+    <div class="glow-aura" style="left: 60px;"></div>
+	
+        <div class="heart-container">
+            <div id="heart-stars"></div>
+            <div class="heart-text" id="textWall"></div>
+        </div>
+        <div class="message-container">
+            <span class="message-header">My Nikka</span>
+            <p style="font-style: italic; opacity: 0.8; font-size: 20px;">My peace.</p>
+			<p style="font-style: italic; opacity: 0.8; font-size: 20px;">My constant. </p>
+			<p style="font-style: italic; opacity: 0.8; font-size: 20px;">My everything.</p>
+			
+			
+			<p class="poem">
+I never been certain about my life,<br>
+It's hard to walk without a light.<br>
+The roads were blurred, the skies unclear,<br>
+I walked alone with quiet fear.<br><br>
+
+I didn't even look for love,<br>
+Yet now I can't get enough.<br>
+You came so softly, unaware,<br>
+And suddenly my heart was bare.<br><br>
+
+				
+			Your laugh became my favorite song,<br>
+			place where tired hearts belong.<br>
+			If storms should rise and shadows fall<br>
+			I’ll stand with you through it all.<br><br>
+			
+			So now I’m certain, this is I know,<br>
+			With you is where my heart will go.<br>
+			No more lost, no more alone,<br>
+			With you, my love, I’ve found my home.</p>
+			
+            <button class="nav-btn" onclick="goToLibrary()">Continue Mahal? 🌻</button>
+        </div>
+    </div>
+
+    <div id="library-page">
+        <h1 class="library-title">Library of Us</h1>
+        <div class="photo-grid">
+            <div class="polaroid" style="--r: -3"><img src="627132205_2043524786245171_8415712791127434951_n.jpg"><div class="polaroid-caption">January 5 2026: You know what happened here love</div></div>
+            <div class="polaroid" style="--r: 2"><img src="photo2.jpg"><div class="polaroid-caption">January 14 2026: We so sweet mahal I love you</div></div>
+            <div class="polaroid" style="--r: -4"><img src="photo3.jfif"><div class="polaroid-caption">February 11 2026: We ave so many argue here, I'm sorry milove</div></div>
+            <div class="polaroid" style="--r: 3"><img src="photo4.jfif"><div class="polaroid-caption">February 11 2026: We spend our time together, I enjoy this sm</div></div>
+            <div class="polaroid" style="--r: -2"><img src="photo5.jpg"><div class="polaroid-caption">November 23, 2025: After an exchaustion day, lumabas us love</div></div>
+            <div class="polaroid" style="--r: 4"><img src="photo6.jpg"><div class="polaroid-caption">January 29 2026: Graduation Pic SOBRANG GANDA MO </div></div>
+        </div>
+        <div style="margin-top: 20px; margin-bottom: 80px; text-align: center; width: 100%;">
+            <button class="nav-btn" onclick="showSecret()">mwamwa... </button>
+        </div>
+    </div>
+
+    <div id="secret-letter">
+        <h3>Surprise! 🌻</h3>
+        <p>I just wanted to remind you that you are my favorite person in the whole world. Thank you for being you, thank you for always being there for me. Mahal na mahal kita loverrrrrr I would never leave youuuu. my intention are clear, I want to be with you forever, Please dont leave me ganda. YOU WILL BE ALWAYS MY FAV PESON EVER, I'll be your number one supporterrrrrr mahal kita nikka, mahal na mahal kita. Wag ka mag bago love and always natin fix yung ga arguments natinn ayaw ko ikaw break sakin po e ma sad ako for life mahal, i love youu. I love you sm Nikka.</p>
+        <button class="nav-btn" onclick="goToAmor()">I love you... </button>
+    </div>
+
+    <div id="amor-page">
+        <div class="bokeh" id="bokehContainer"></div>
+        <div id="canvasContainer"><canvas id="treeCanvas"></canvas></div>
+        <div id="letterContainer">
+            <div class="amor-content">
+                <div id="day-counter" style="font-weight: bold; font-size: 1.5rem; margin-bottom: 15px; border-bottom: 2px solid #ffd1dc; padding-bottom: 5px;">Day 107</div>
+                <strong>My Dearest Nikka,</strong><br><br>
+                It all started on October 29, 2025. I remember it so clearly, it was a day when I felt so incredibly happy, yet so scared at the same time. Scared because I knew, even then, that you were going to be someone special. Scared because I don't know kung kakayanin ko mag rs. Scared kasi alam ko if nag love ako super duper yung binibigay ko. Scared kasi you are my friend and same cof. Scared kasi baka maiwan ako.
+
+But we’ve been talking for 107 days now, and the most beautiful part is that from Day 1, I still feel that same spark. Except now, the fear is gone(a little hehe im still so takot), replaced by the most beautiful certainty I’ve ever known.Sayo lang ako super certain.
+
+Words cannot describe how much you mean to me. You are my home, my peace, and my greatest, my lovie, m number one supporter, lahat nasayo love, im so lucky to have you. In a world where so many things are uncertain, you are the only thing I am absolutely sure of.<br><br>
+                Yours forever, <br> Jeremaiah C. Gregorio
+            </div>
+            <div id="timer">00d 00h 00m 00s</div>
+            <button class="nav-btn" onclick="openSunflower()">hihihi... 🌻</button>
+        </div>
+    </div>
+
+    <div id="sunflower-page">
+        <div class="message-header" style="color:#ffeb3b; margin-bottom:20px;">Sunflower for my Pretty Baby 🌻</div>
+			<div id="bouquet" class="bouquet"></div>
+        <div class="flower-message" id="flower-msg-box">
+            <h3>To my Mahal ko,</h3>
+            <p>Ever since we started talking, something changed in the way I see the world. Now, whenever I see a sunflower, I don’t just see a flower, I constantly see you.
+			Just like this flowers you give me light. You have this way of turning my darkest days around just by being yourself. You are my warmth, my brightness, my peace, my everything. You shine and give light into my shallow world, I LOVE YOU NIKKA
+			<br><br><b>Always yours.-Jemjem</b></p>
+        </div>
+        <div id="valentine-question" style="text-align: center; margin-top: 20px; padding-bottom: 80px; width: 100%;">
+            <h2 style="color: var(--sunflower-yellow); text-shadow: 0 0 10px rgba(255,235,59,0.5);">Can I be your Valentine? </h2>
+            <div style="display: flex; gap: 20px; justify-content: center; position: relative; height: 60px; width: 100%; max-width: 400px; margin: 0 auto;">
+                <button class="nav-btn" onclick="celebrateYes()" style="background: #4CAF50; border-color: #4CAF50; min-width: 100px; z-index: 10;">YES! ❤️</button>
+                <button id="no-btn" class="nav-btn" onmouseover="moveNoButton()" onclick="moveNoButton()" style="background: #d32f2f; border-color: #d32f2f; min-width: 100px;">No 😢</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let input = "";
+        const correctPass = "1029";
+
+        // ... Keeping all your original functions ...
+
+        function press(num) {
+            if (input.length < 4) {
+                input += num;
+                document.getElementById('pass-display').innerText = input.padEnd(4, '*');
+                if (input.length === 4) {
+                    if (input === correctPass) { unlock(); } else { fail(); }
+                }
+            }
+        }
+		
+		    // 2. Generate Twinkling Stars
+    const starField = document.getElementById('star-field');
+    const starCount = 150;
+
+    for (let i = 0; i < starCount; i++) {
+        const star = document.createElement('div');
+        const size = Math.random() * 3 + 'px';
+        
+        star.style.position = 'absolute';
+        star.style.width = size;
+        star.style.height = size;
+        star.style.backgroundColor = 'white';
+        star.style.borderRadius = '50%';
+        
+        // Random position
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        
+        // Random twinkle animation
+        star.style.animation = `twinkle ${Math.random() * 3 + 2}s infinite ease-in-out`;
+        star.style.animationDelay = Math.random() * 5 + 's';
+        
+        // Random box shadow for a "glow" effect on some stars
+        if (Math.random() > 0.8) {
+            star.style.boxShadow = '0 0 10px white';
+        }
+
+        starField.appendChild(star);
+    }
+
+        function fail() {
+            document.getElementById('card').classList.add('shake');
+            setTimeout(() => { document.getElementById('card').classList.remove('shake'); clearPass(); }, 1000);
+        }
+
+        function clearPass() { input = ""; document.getElementById('pass-display').innerText = "****"; }
+
+        function hideAll() {
+            document.getElementById('main-content').style.display = 'none';
+            document.getElementById('library-page').style.display = 'none';
+            document.getElementById('amor-page').style.display = 'none';
+            document.getElementById('sunflower-page').style.display = 'none';
+            document.getElementById('secret-letter').style.display = 'none';
+        }
+		
+		if (window.innerWidth <= 768) {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight * 0.5;
+} else {
+    canvas.width = window.innerWidth * 0.6;
+    canvas.height = window.innerHeight;
+}
+
+        function unlock() {
+            document.getElementById('login-screen').style.transform = "translateY(-100%)";
+            setTimeout(() => {
+                document.getElementById('main-content').style.opacity = "1";
+                document.getElementById('main-content').style.pointerEvents = "auto";
+                initStars();
+                initHeartStars(); // New function called here
+                document.getElementById('textWall').innerText = "I LOVE YOU NIKKA ".repeat(800);
+            }, 600);
+        }
+
+        // --- NEW: STAR FIELD INSIDE HEART ---
+        function initHeartStars() {
+            const heartField = document.getElementById('heart-stars');
+            for (let i = 0; i < 200; i++) {
+                const star = document.createElement('div');
+                const size = Math.random() * 2.5 + 'px';
+                // Random position within the square container
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                
+                star.style.cssText = `
+                    position:absolute; 
+                    width:${size}; 
+                    height:${size}; 
+                    background:white; 
+                    border-radius:50%; 
+                    left:${x}%; 
+                    top:${y}%;
+                    box-shadow: 0 0 5px white;
+                    opacity: ${Math.random()};
+                    animation: twinkle ${Math.random() * 3 + 2}s infinite ease-in-out;
+                `;
+                heartField.appendChild(star);
+            }
+        }
+
+        // Added twinkle animation to CSS dynamically
+        const style = document.createElement('style');
+        style.innerHTML = `@keyframes twinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }`;
+        document.head.appendChild(style);
+
+        function initStars() {
+            const starField = document.getElementById('star-field');
+            for (let i = 0; i < 150; i++) {
+                const star = document.createElement('div');
+                const size = Math.random() * 3 + 'px';
+                star.style.cssText = `position:absolute; width:${size}; height:${size}; background:white; border-radius:50%; left:${Math.random()*100}%; top:${Math.random()*100}%;`;
+                starField.appendChild(star);
+            }
+        }
+
+        // ... [Include all other original functions: goToLibrary, showSecret, goToAmor, openSunflower, moveNoButton, celebrateYes, initAmorPage, createBouquet] ...
+        function goToLibrary() { hideAll(); const lib = document.getElementById('library-page'); lib.style.display = 'flex'; setTimeout(() => lib.style.opacity = "1", 50); }
+        function showSecret() { document.getElementById('secret-letter').style.display = 'block'; }
+        function goToAmor() { hideAll(); const amor = document.getElementById('amor-page'); amor.style.display = 'flex'; setTimeout(() => { amor.style.opacity = "1"; initAmorPage(); }, 100); }
+        function openSunflower(){ hideAll(); const page = document.getElementById("sunflower-page"); page.style.display = "flex"; setTimeout(()=> page.style.opacity = "1", 50); createBouquet(); }
+        function moveNoButton() { const btn = document.getElementById('no-btn'); const x = Math.random() * (window.innerWidth - btn.offsetWidth - 50); const y = Math.random() * (window.innerHeight - btn.offsetHeight - 50); btn.style.position = 'fixed'; btn.style.left = x + 'px'; btn.style.top = y + 'px'; }
+        function celebrateYes() { const container = document.getElementById('valentine-question'); container.innerHTML = `<h1 style="color: #ff4d6d; animation: heartBeat 1s infinite; font-size: 3rem;">YAY! I LOVE YOU! ❤️</h1><p style="color: white; opacity: 0.8; font-size: 1.2rem;">You've made me the luckiest person ever.</p><button class="back-btn-simple" onclick="goToAmor()" style="margin-top:20px;">Back to our Tree 🌳</button>`; for(let i=0; i<50; i++) { setTimeout(() => { const trail = document.createElement('div'); trail.className = 'trail'; trail.innerText = i % 2 === 0 ? '🌻' : '❤️'; trail.style.left = Math.random() * window.innerWidth + 'px'; trail.style.top = Math.random() * window.innerHeight + 'px'; document.body.appendChild(trail); setTimeout(() => trail.remove(), 2000); }, i * 40); } }
+        function initAmorPage() {
+            const canvas = document.getElementById("treeCanvas"); const ctx = canvas.getContext("2d"); const letterSide = document.getElementById("letterContainer"); const bokehContainer = document.getElementById('bokehContainer'); canvas.width = window.innerWidth * 0.6; canvas.height = window.innerHeight;
+            if (bokehContainer.children.length === 0) { for (let i = 0; i < 20; i++) { const dot = document.createElement('div'); const size = Math.random() * 100 + 50; dot.style.cssText = `width:${size}px; height:${size}px; background:rgba(255,255,255,0.3); border-radius:50%; position:absolute; left:${Math.random()*100}%; top:${Math.random()*100}%; filter:blur(40px);`; bokehContainer.appendChild(dot); } }
+            const startDate = new Date(2025, 9, 29, 11, 8, 0); 
+            function updateTimer() { const now = new Date(); const diff = now - startDate; const d = Math.floor(diff / 86400000); document.getElementById("timer").innerText = `${d}d ${Math.floor((diff % 86400000) / 3600000)}h ${Math.floor((diff % 3600000) / 60000)}m ${Math.floor((diff % 60000) / 1000)}s`; document.getElementById("day-counter").innerText = `Day ${d + 1}`; }
+            setInterval(updateTimer, 1000); updateTimer();
+            const heartShades = ["#ff4d6d", "#ff758f", "#ff8fa3", "#ffccd5"]; let hearts = [], petals = [], staticBranches = []; let totalBranches = 0, finishedBranches = 0;
+            function drawHeartShape(x, y, size, color) { ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x, y); ctx.bezierCurveTo(x, y - size, x - size*2, y - size, x - size*2, y); ctx.bezierCurveTo(x - size*2, y + size*1.5, x, y + size*2, x, y + size*3); ctx.bezierCurveTo(x, y + size*2, x + size*2, y + size*1.5, x + size*2, y); ctx.bezierCurveTo(x + size*2, y - size, x, y - size, x, y); ctx.fill(); }
+            function growBranch(x, y, len, angle, width) { totalBranches++; const endX = x + len * Math.sin(angle * Math.PI / 180); const endY = y - len * Math.cos(angle * Math.PI / 180); let progress = 0; function animate() { if (progress < 1) { progress += 0.03; ctx.strokeStyle = "#5d4037"; ctx.lineWidth = width; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (endX - x) * progress, y + (endY - y) * progress); ctx.stroke(); requestAnimationFrame(animate); } else { staticBranches.push({x1:x, y1:y, x2:endX, y2:endY, width}); finishedBranches++; if (len > 25) { growBranch(endX, endY, len * 0.75, angle + 25, width * 0.7); growBranch(endX, endY, len * 0.75, angle - 25, width * 0.7); } else { hearts.push({x:endX, y:endY, baseSize: 5+Math.random()*5, color: heartShades[Math.floor(Math.random()*4)], pulse: Math.random()*Math.PI}); } if (finishedBranches === totalBranches) { setTimeout(() => { letterSide.classList.add("show"); requestAnimationFrame(finalLoop); }, 500); } } } animate(); }
+            function finalLoop() { ctx.clearRect(0, 0, canvas.width, canvas.height); staticBranches.forEach(b => { ctx.strokeStyle = "#5d4037"; ctx.lineWidth = b.width; ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke(); }); hearts.forEach(h => { h.pulse += 0.05; drawHeartShape(h.x, h.y, h.baseSize + Math.sin(h.pulse)*2, h.color); }); if (Math.random() < 0.05) petals.push({x: Math.random()*canvas.width, y: -10, size: 3+Math.random()*3, speed: 1+Math.random(), color: heartShades[Math.floor(Math.random()*4)]}); petals.forEach((p, i) => { p.y += p.speed; drawHeartShape(p.x, p.y, p.size, p.color); if (p.y > canvas.height) petals.splice(i, 1); }); requestAnimationFrame(finalLoop); }
+            growBranch(canvas.width / 2, canvas.height * 0.9, 150, 0, 16);
+        }
+        function createBouquet(){ const bouquet = document.getElementById("bouquet"); if(bouquet.children.length > 1) return; const positions = [{top:40,left:190},{top:80,left:90},{top:80,left:290},{top:180,left:190},{top:210,left:60},{top:210,left:320},{top:310,left:190}]; positions.forEach((pos,index)=>{ let flower=document.createElement("div"); flower.classList.add("sunflower"); flower.style.top=pos.top+"px"; flower.style.left=pos.left+"px"; for(let i=0;i<14;i++){ let petal=document.createElement("div"); petal.classList.add("petal"); petal.style.transform=`translate(-50%,-100%) rotate(${i*(360/14)}deg)`; flower.appendChild(petal); } let center=document.createElement("div"); center.classList.add("center"); flower.appendChild(center); let stem=document.createElement("div"); stem.classList.add("stem"); const dx=250-(pos.left+60); const dy=580-(pos.top+60); stem.style.height=Math.sqrt(dx*dx+dy*dy)+"px"; stem.style.transform=`translateX(-50%) rotate(${-Math.atan2(dx,dy)}rad)`; flower.appendChild(stem); bouquet.appendChild(flower); }); }
+    </script>
+</body>
+</html>
